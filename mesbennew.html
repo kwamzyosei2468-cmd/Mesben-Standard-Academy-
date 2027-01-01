@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesben Standard Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4fa;color:#1f2a6b;font:16px/1.5 system-ui,sans-serif}
+header{background:#1f2a6b;color:#fff;border-bottom:6px solid #ffc51f;text-align:center;padding:14px}
+h1{font-size:1.25rem;margin:0}main{max-width:34rem;margin:auto;padding:12px}
+section{background:#fff;border-radius:10px;padding:14px;margin-top:12px}h2{font-size:1.05rem;margin:0 0 8px}
+input,select,button{width:100%;font:inherit;padding:10px;margin-bottom:8px;border-radius:6px;border:1px solid #b8c2e0}
+button{background:#1f2a6b;color:#fff;font-weight:700;border:0}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #b8c2e0;padding:5px;text-align:center}th{background:#1f2a6b;color:#fff}
+td:first-child{text-align:left}#msg{text-align:center;font-weight:700;min-height:1.5em}[hidden]{display:none}
+@media print{.no,#msg{display:none}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav button{flex:1 1 30%;width:auto;margin:0;background:#fff;color:#1f2a6b;border:1px solid #b8c2e0}nav button.on{background:#ffc51f}
+.tile{display:inline-block;width:49%;text-align:center;padding:10px}.tile b{display:block;font-size:1.6rem}
+#reg label{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #b8c2e0}#reg input{width:24px;height:24px;margin:0}
+#receipt:not(:empty){border:2px solid #1f2a6b;border-radius:8px;padding:10px;white-space:pre-line;margin-bottom:8px}
+@media print{nav,.rc .no,.fee>*:not(#receipt){display:none!important}}
+#sheet{background:#fff;color:#12244f;font:10px/1.35 Georgia,serif;padding:6px;border:1px solid #b8c2e0}
+#sheet .top{display:flex;align-items:center;gap:6px;text-align:center}#sheet .top img{width:58px}#sheet .top div{flex:1}#sheet .top b{display:block;font-size:15px}#sheet .ges{color:#8a6d14;letter-spacing:2px;font-size:8px}
+#sheet .band{background:#12244f;color:#fff;border-block:3px solid #b08d1e;text-align:center;letter-spacing:2px;padding:4px;margin-top:5px;font-weight:700}
+#sheet h3{background:#dde2ef;border-left:4px solid #8a6d14;margin:6px 0 2px;padding:1px 5px;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#sheet table{font-size:9px}#sheet td,#sheet th{border:1px solid #8c9abd;padding:2px 3px;text-align:center}#sheet th{background:#12244f;color:#fff}#sheet td.k{background:#dde2ef;font-weight:700;text-align:left}#sheet td.g{background:#eadfb0;font-weight:700}
+#sheet .sign{display:flex;gap:10px;margin-top:26px;text-align:center}#sheet .sign span{flex:1;border-top:1px solid #12244f}
+.del{background:#fff;color:#a11;border-color:#a11}
+@media print{header,.rc>h2{display:none!important}main,.rc{max-width:none;padding:0;margin:0}#sheet{border:0;font-size:12px}#sheet table{font-size:11px}@page{size:A4;margin:10mm}}
+</style></head><body>
+<header><h1>Mesben Standard Academy, Zenu</h1><div>Seize the Opportunity · v5</div></header>
+<main><p id="msg" role="status"></p>
+<section id="login"><h2>Teacher login</h2>
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+<button id="in">Log in</button></section>
+<div id="app" hidden><nav class="no"><button data-t="home" class="on">Home</button><button data-t="pupils">Pupils</button><button data-t="marks">Scores</button><button data-t="register">Register</button><button data-t="fees">Fees</button><button data-t="report">Report</button></nav>
+<section data-p="home"><h2>Dashboard</h2><div class="tile"><b id="t1">–</b>Pupils</div><div class="tile"><b id="t2">–</b>Present today</div><div class="tile"><b id="t3">–</b>Paid today (GH₵)</div><div class="tile"><b id="t4">–</b>Paid in total (GH₵)</div><button id="out">Log out</button></section>
+<section data-p="pupils"><h2>Add a pupil</h2><input id="name" placeholder="Full name"><select id="class"><option value="">Choose department and class</option><optgroup label="Pre-school"><option>Nursery 1</option><option>Nursery 2</option><option>KG 1</option><option>KG 2</option></optgroup><optgroup label="Lower primary"><option>Basic 1</option><option>Basic 2</option><option>Basic 3</option></optgroup><optgroup label="Upper primary"><option>Basic 4</option><option>Basic 5</option><option>Basic 6</option></optgroup><optgroup label="Junior high (JHS)"><option>JHS 1</option><option>JHS 2</option><option>JHS 3</option></optgroup></select><button id="add">Add pupil</button><h2>Delete a pupil</h2><select id="delp"></select><button class="del" id="delpupil">Delete pupil and all their records</button></section>
+<section class="no" id="picker"><h2>Choose pupil and term</h2><select id="dept"><option value="">All departments</option><option value="pre">Pre-school</option><option value="low">Lower primary</option><option value="up">Upper primary</option><option value="jhs">Junior high (JHS)</option></select><select id="pupil"></select>
+<select id="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></section>
+<section data-p="marks"><h2>Enter a score</h2><input id="subject" list="subs" placeholder="Subject"><datalist id="subs"></datalist>
+<input id="cs" type="number" inputmode="decimal" placeholder="Class score /100">
+<input id="es" type="number" inputmode="decimal" placeholder="Exam score /100">
+<input id="rem" placeholder="Teacher’s remark (strengths / weaknesses)"><button id="save">Save score</button><div id="slist"></div></section>
+<section data-p="register"><h2>Daily register</h2><input id="day" type="date"><select id="klass"></select><div id="reg"></div><button id="att">Save register</button></section>
+<section data-p="fees" class="fee"><div id="receipt"></div><button id="prec" hidden>Print receipt</button><h2>Fees (GH₵)</h2><p id="bal"></p><input id="bill" type="number" inputmode="decimal" placeholder="Term fee"><button id="setbill">Save term fee</button><input id="pay" type="number" inputmode="decimal" placeholder="Amount paid now"><button id="addpay">Record payment</button><div id="history"></div></section>
+<section data-p="report" class="rc"><h2 class="no">Report card</h2><div class="no"><input id="year" placeholder="Academic year, e.g. 2026/2027"><label>Term begins<input id="begins" type="date"></label><label>Term ends<input id="ends" type="date"></label><input id="promo" placeholder="Promoted to"><input id="conduct" placeholder="Conduct"><input id="attitude" placeholder="Attitude towards learning"><input id="comment" placeholder="Class teacher’s comments"><button id="saverep">Save report details</button></div><div id="sheet"></div><button class="no" id="print">Print or save as PDF</button></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://tpnhplzjlycbrotsfpee.supabase.co','sb_publishable_iE4yHAvNi3wFKsg48LkxYA_p6PWnzVR');
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
+const grade=t=>t>=80?'A':t>=70?'B':t>=60?'C':t>=50?'D':t>=40?'E':'F';
+let pupils=[];
+function show(on){$('login').hidden=on;$('app').hidden=!on}
+async function load(id){
+ const {data,error}=await db.from('pupils').select().order('full_name');
+ if(error)return say(error.message);
+ pupils=data;if(id&&$('dept').value&&level(data.find(p=>p.id==id)?.class)!==$('dept').value)$('dept').value='';
+ fill();
+ if(id)$('pupil').value=id;
+ $('delp').textContent='';data.forEach(p=>$('delp').add(new Option(p.full_name+' ('+p.class+')',p.id)));classes();draw();home();
+}
+const LOGO='data:image/jpeg;base64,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';
+const G=t=>t>=80?'A1':t>=70?'B2':t>=60?'C3':t>=45?'D4–6':t>=35?'E7–8':'F9';
+const SUBS={pre:['Language / Literacy','Numeracy','Creativity','Our World Our People'],low:['English Language','Mathematics','Integrated Science','History','Creative Arts','Religious and Moral Education'],up:['English Language','Mathematics','Integrated Science','History','Computing','Creative Arts','Ghanaian Language (Twi)','Religious and Moral Education'],jhs:['English Language','Mathematics','Integrated Science','Social Studies','Computing','Career Technology','Creative Arts','Ghanaian Language (Asante Twi)','French','Religious and Moral Education'],other:[]};
+const level=c=>/nursery|kg|creche/i.test(c)?'pre':/(basic|class)\s*[1-3]\b/i.test(c)?'low':/(basic|class)\s*[4-6]\b/i.test(c)?'up':/jhs|form\s*[1-3]\b|(basic|class)\s*[7-9]\b/i.test(c)?'jhs':'other';
+const LABEL={pre:'PRE-SCHOOL (NURSERY / KG)',low:'LOWER PRIMARY (BASIC 1 – 3)',up:'UPPER PRIMARY (BASIC 4 – 6)',jhs:'JUNIOR HIGH SCHOOL (JHS)',other:''};
+const esc=v=>String(v??'').replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
+async function all(make){let out=[];for(let i=0;;i+=1000){const {data,error}=await make().range(i,i+999);if(error){say(error.message);throw error}out=out.concat(data);if(data.length<1000)return out}}
+async function extras(){
+ const id=$('pupil').value,term=$('term').value;
+ $('bal').textContent=$('history').textContent='';
+ if(!id)return;
+ const [a,b]=await Promise.all([
+   db.from('term_records').select().eq('pupil_id',id).eq('term',term).maybeSingle(),
+  db.from('payments').select().eq('pupil_id',id).eq('term',term).order('created_at')]);
+ if(a.error||b.error)return say((a.error||b.error).message);
+ if(id!=$('pupil').value||term!=$('term').value)return;
+ const r=a.data||{},paid=b.data.reduce((s,x)=>s+ +x.amount,0);
+ $('bal').textContent=(r.fee_bill!=null?'Fee: '+(+r.fee_bill).toFixed(2)+' | Balance: '+(r.fee_bill-paid).toFixed(2)+' | ':'No fee set | ')+'Paid: '+paid.toFixed(2);
+ b.data.forEach(x=>{const k=document.createElement('button');k.textContent='Receipt: '+(+x.amount).toFixed(2)+' on '+new Date(x.created_at).toLocaleDateString('en-GB');
+  k.onclick=()=>{const p=pupils.find(q=>q.id==id);$('receipt').textContent=['MESBEN STANDARD ACADEMY, ZENU','Fee receipt no. '+x.id,'Date: '+new Date(x.created_at).toLocaleDateString('en-GB'),'Pupil: '+p.full_name+' ('+p.class+')','Term: '+term,'Amount paid: GH₵ '+(+x.amount).toFixed(2),r.fee_bill!=null?'Balance now: GH₵ '+(r.fee_bill-paid).toFixed(2):''].join('\n');$('prec').hidden=false};
+  $('history').appendChild(k)});
+}
+async function saveTerm(values,done){
+ const pupil_id=$('pupil').value;
+ if(!pupil_id)return say('Choose a pupil first.');
+ const {error}=await db.from('term_records').upsert({pupil_id,term:$('term').value,...values},{onConflict:'pupil_id,term'});
+ if(error)return say(error.message);
+ say(done);extras();
+}
+function fill(){$('pupil').textContent='';pupils.filter(p=>!$('dept').value||level(p.class)===$('dept').value).forEach(p=>$('pupil').add(new Option(p.full_name+' ('+p.class+')',p.id)))}
+$('dept').onchange=()=>{fill();$('pupil').onchange()};
+let turn=0;
+async function draw(){
+ extras();
+ const my=++turn,id=$('pupil').value,term=$('term').value,p=pupils.find(x=>x.id==id);
+ $('sheet').textContent=p?'Loading…':'Add a pupil to start.';$('slist').textContent='';
+ ['year','begins','ends','promo','conduct','attitude','comment'].forEach(i=>$(i).value='');
+ if(!p)return;
+ const mates=pupils.filter(x=>x.class===p.class),ids=mates.map(x=>x.id);
+ const [sc,at,tr]=await Promise.all([
+  all(()=>db.from('scores').select().in('pupil_id',ids).eq('term',term).order('id')),
+  all(()=>db.from('attendance').select().in('pupil_id',ids).eq('term',term).order('day').order('pupil_id')),
+  db.from('term_records').select().eq('pupil_id',id).eq('term',term).maybeSingle()]);
+ if(my!==turn)return;
+ if(tr.error)return say(tr.error.message);
+ const r=tr.data||{};
+ ['year:academic_year','begins:begins','ends:ends','promo:promoted_to','conduct:conduct','attitude:attitude','comment:comments'].forEach(x=>{const [i,k]=x.split(':');$(i).value=r[k]||''});
+ const tot=s=>Math.round((+s.class_score + +s.exam_score)/2);
+ const rank=(list,v)=>1+list.filter(x=>x>v).length;
+ const mine=sc.filter(s=>s.pupil_id==id),sums={};
+ sc.forEach(s=>sums[s.pupil_id]=(sums[s.pupil_id]||0)+tot(s));
+ const grand=sums[id]||0,lv=level(p.class);
+ const names=[...SUBS[lv]];
+ mine.forEach(s=>{if(!names.some(n=>n.toLowerCase()===s.subject.toLowerCase()))names.push(s.subject)});
+ const rows=names.map(n=>{const s=mine.find(x=>x.subject.toLowerCase()===n.toLowerCase());
+  if(!s)return '<tr><td class="k">'+esc(n)+'</td>'+'<td></td>'.repeat(6)+'</tr>';
+  const t=tot(s),pos=rank(sc.filter(x=>x.subject.toLowerCase()===n.toLowerCase()).map(tot),t);
+  return '<tr><td class="k">'+[esc(n),esc(s.class_score),esc(s.exam_score),t,G(t),pos,esc(s.remark)].join('</td><td>')+'</td></tr>'}).join('');
+ const own=at.filter(x=>x.pupil_id==id),opened=new Set(at.map(x=>x.day)).size;
+ const pair=(a,b,c,d)=>'<tr><td class="k">'+a+'</td><td>'+esc(b)+'</td><td class="k">'+c+'</td><td>'+esc(d)+'</td></tr>';
+ const line=(a,b)=>'<tr><td class="k">'+a+'</td><td>'+esc(b)+'</td></tr>';
+ const d=v=>v?v.split('-').reverse().join('/'):'';
+ $('sheet').innerHTML='<div class="top"><img src="'+LOGO+'" alt="School crest"><div><span class="ges">GHANA EDUCATION SERVICE</span><b>MESBEN STANDARD ACADEMY</b><i>Zenu – Behind Lazio Park, Ghana</i><br>Tel: 0545670167 / 0243088983<br>Email: mesbenSA@yahoo.com</div></div>'
+ +'<div class="band">PUPIL’S ACADEMIC REPORT CARD<br><small>'+LABEL[lv]+'</small></div><h3>Pupil’s information</h3><table>'
+ +'<tr><td class="k">Pupil’s name</td><td colspan="3">'+esc(p.full_name)+'</td></tr>'
+ +pair('Class',p.class,'Academic year',r.academic_year)+pair('Term',term,'Number on roll',mates.length)
+ +pair('Position in class',mine.length?rank(Object.values(sums),grand):'','Grand total score',mine.length?grand:'')
+ +pair('Term begins',d(r.begins),'Term ends',d(r.ends))+'</table><h3>Grading system</h3><table><tr><th>Score</th><td>80–100</td><td>70–79</td><td>60–69</td><td>45–59</td><td>35–44</td><td>0–34</td></tr><tr><th>Grade</th><td class="g">A1</td><td class="g">B2</td><td class="g">C3</td><td class="g">D4–6</td><td class="g">E7–8</td><td class="g">F9</td></tr><tr><th>Remarks</th><td>Excellent</td><td>Very Good</td><td>Good</td><td>Credit</td><td>Pass</td><td>Fail</td></tr></table>'
+ +'<h3>Attendance records</h3><table>'+pair('Times school opened',opened||'','Times pupil attended',opened?own.filter(x=>x.present).length:'')+pair('Times pupil was absent',opened?own.filter(x=>!x.present).length:'','Promoted to',r.promoted_to)+'</table>'
+ +'<h3>Academic performance</h3><table><tr><th>Subject</th><th>Class (50%)</th><th>Exam (50%)</th><th>Total</th><th>Grade</th><th>Position</th><th>Remarks</th></tr>'+rows+'</table>'
+ +'<h3>General assessment</h3><table>'+line('Conduct',r.conduct)+line('Attitude towards learning',r.attitude)+line('Class teacher’s comments',r.comments)+'</table>'
+ +'<h3>Signatures</h3><div class="sign"><span>Class teacher</span><span>Headteacher</span><span>Date</span></div>';
+ mine.forEach(s=>{const k=document.createElement('button');k.className='del';k.textContent='Delete '+s.subject+' ('+tot(s)+')';
+  k.onclick=async()=>{if(!confirm('Delete '+s.subject+' for '+p.full_name+', '+term+'?'))return;const {error}=await db.from('scores').delete().eq('id',s.id);if(error)return say(error.message);say('Score deleted.');draw()};
+  $('slist').appendChild(k)});
+}
+$('saverep').onclick=async()=>{const v=i=>$(i).value.trim()||null;
+ await saveTerm({academic_year:v('year'),begins:v('begins'),ends:v('ends'),promoted_to:v('promo'),conduct:v('conduct'),attitude:v('attitude'),comments:v('comment')},'Report details saved.');draw()};
+$('delpupil').onclick=async()=>{const p=pupils.find(x=>x.id==$('delp').value);
+ if(!p||!confirm('Delete '+p.full_name+' with all scores, attendance and payments? This cannot be undone.'))return;
+ const {error}=await db.from('pupils').delete().eq('id',p.id);if(error)return say(error.message);say('Pupil deleted.');load()};
+$('in').onclick=async()=>{
+ say('Logging in…');
+ const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+ if(error)return say(error.message);
+ $('pass').value='';say('');show(true);load();
+};
+$('out').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('add').onclick=async()=>{
+ const full_name=$('name').value.trim(),cls=$('class').value.trim();
+ if(!full_name||!cls)return say('Type the name and class.');
+ const {data,error}=await db.from('pupils').insert({full_name,class:cls}).select().single();
+ if(error)return say(error.message);
+ $('name').value='';say('Pupil added.');load(data.id);
+};
+$('save').onclick=async()=>{
+ const subject=$('subject').value.trim(),c=$('cs').value,e=$('es').value,pupil_id=$('pupil').value;
+ if(!pupil_id||!subject||c===''||e==='')return say('Fill in the subject and both scores.');
+ const {error}=await db.from('scores').upsert({pupil_id,subject,term:$('term').value,class_score:+c,exam_score:+e,remark:$('rem').value.trim()||null},{onConflict:'pupil_id,subject,term'});
+ if(error)return say(error.message);
+ say('Saved '+subject+'.');$('subject').value=$('cs').value=$('es').value=$('rem').value='';draw();
+};
+$('pupil').onchange=$('term').onchange=()=>{['subject','rem','cs','es','bill','pay'].forEach(i=>$(i).value='');$('receipt').textContent='';$('prec').hidden=true;say('');draw()};
+const today=()=>new Date().toLocaleDateString('en-CA');
+$('day').value=today();
+function classes(){const c=$('klass').value;$('klass').textContent='';[...new Set(pupils.map(p=>p.class))].sort().forEach(x=>$('klass').add(new Option(x,x)));if(c)$('klass').value=c;register()}
+async function register(){
+ const day=$('day').value,cls=$('klass').value;$('reg').textContent='';$('att').disabled=true;
+ const list=pupils.filter(p=>p.class===cls);if(!day||!list.length)return;
+ const {data,error}=await db.from('attendance').select().eq('day',day).in('pupil_id',list.map(p=>p.id));
+ if(error)return say(error.message);
+ if(day!==$('day').value||cls!==$('klass').value)return;
+ $('reg').textContent='';
+ list.forEach(p=>{const l=document.createElement('label'),i=document.createElement('input'),s=data.find(x=>x.pupil_id==p.id);i.type='checkbox';i.value=p.id;i.checked=s?s.present:true;l.append(p.full_name,i);$('reg').appendChild(l)});
+ $('att').disabled=false;
+}
+$('day').onchange=$('klass').onchange=register;
+$('att').onclick=async()=>{
+ const rows=[...$('reg').querySelectorAll('input')].map(i=>({pupil_id:+i.value,day:$('day').value,term:$('term').value,present:i.checked}));
+ const {error}=await db.from('attendance').upsert(rows,{onConflict:'pupil_id,day'});
+ say(error?error.message:'Register saved for '+$('term').value+'.');if(!error){draw();home()}};
+async function home(){
+ const [x,y]=await Promise.all([all(()=>db.from('attendance').select('present').eq('day',today()).order('pupil_id')),all(()=>db.from('payments').select('amount,created_at').order('id'))]);
+ const a={data:x},b={data:y};
+ const sum=l=>l.reduce((s,x)=>s+ +x.amount,0).toFixed(2);
+ $('t1').textContent=pupils.length;$('t2').textContent=a.data.filter(x=>x.present).length;
+ $('t3').textContent=sum(b.data.filter(x=>new Date(x.created_at).toLocaleDateString('en-CA')===today()));$('t4').textContent=sum(b.data);
+}
+function tab(t){
+ document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!==t);
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('picker').hidden=t==='home'||t==='pupils';say('');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+tab('home');
+$('prec').onclick=()=>print();
+$('setbill').onclick=()=>{const v=$('bill').value;if(v===''||+v<0)return say('Type the term fee.');saveTerm({fee_bill:+v},'Fee saved.')};
+$('addpay').onclick=async()=>{const pupil_id=$('pupil').value,amount=+$('pay').value;
+ if(!pupil_id||!(amount>0))return say('Choose a pupil and type the amount.');
+ $('addpay').disabled=true;
+ const {error}=await db.from('payments').insert({pupil_id,term:$('term').value,amount});
+ $('addpay').disabled=false;
+ if(error)return say(error.message);
+ $('pay').value='';say('Payment recorded.');extras();home()};
+$('print').onclick=()=>print();
+db.auth.getSession().then(({data})=>{if(data.session){show(true);load()}});
+</script></body></html>
