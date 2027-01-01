@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesben Standard Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4fa;color:#1f2a6b;font:16px/1.5 system-ui,sans-serif}
+header{background:#1f2a6b;color:#fff;border-bottom:6px solid #ffc51f;text-align:center;padding:14px}
+h1{font-size:1.25rem;margin:0}main{max-width:34rem;margin:auto;padding:12px}
+section{background:#fff;border-radius:10px;padding:14px;margin-top:12px}h2{font-size:1.05rem;margin:0 0 8px}
+input,select,button{width:100%;font:inherit;padding:10px;margin-bottom:8px;border-radius:6px;border:1px solid #b8c2e0}
+button{background:#1f2a6b;color:#fff;font-weight:700;border:0}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #b8c2e0;padding:5px;text-align:center}th{background:#1f2a6b;color:#fff}
+td:first-child{text-align:left}#msg{text-align:center;font-weight:700;min-height:1.5em}[hidden]{display:none}
+@media print{.no,#msg{display:none}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav button{flex:1 1 30%;width:auto;margin:0;background:#fff;color:#1f2a6b;border:1px solid #b8c2e0}nav button.on{background:#ffc51f}
+.tile{display:inline-block;width:49%;text-align:center;padding:10px}.tile b{display:block;font-size:1.6rem}
+#reg label{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #b8c2e0}#reg input{width:24px;height:24px;margin:0}
+#receipt:not(:empty){border:2px solid #1f2a6b;border-radius:8px;padding:10px;white-space:pre-line;margin-bottom:8px}
+@media print{nav,.rc .no,.fee>*:not(#receipt){display:none!important}}
+</style></head><body>
+<header><h1>Mesben Standard Academy, Zenu</h1><div>Seize the Opportunity</div></header>
+<main><p id="msg" role="status"></p>
+<section id="login"><h2>Teacher login</h2>
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+<button id="in">Log in</button></section>
+<div id="app" hidden><nav class="no"><button data-t="home" class="on">Home</button><button data-t="pupils">Pupils</button><button data-t="marks">Scores</button><button data-t="register">Register</button><button data-t="fees">Fees</button><button data-t="report">Report</button></nav>
+<section data-p="home"><h2>Dashboard</h2><div class="tile"><b id="t1">–</b>Pupils</div><div class="tile"><b id="t2">–</b>Present today</div><div class="tile"><b id="t3">–</b>Paid today (GH₵)</div><div class="tile"><b id="t4">–</b>Paid in total (GH₵)</div><button id="out">Log out</button></section>
+<section data-p="pupils"><h2>Add a pupil</h2><input id="name" placeholder="Full name"><input id="class" placeholder="Class, e.g. Basic 7"><button id="add">Add pupil</button></section>
+<section class="no" id="picker"><h2>Choose pupil and term</h2><select id="pupil"></select>
+<select id="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></section>
+<section data-p="marks"><h2>Enter a score</h2><input id="subject" placeholder="Subject">
+<input id="cs" type="number" inputmode="decimal" placeholder="Class score /100">
+<input id="es" type="number" inputmode="decimal" placeholder="Exam score /100">
+<button id="save">Save score</button></section>
+<section data-p="register"><h2>Daily register</h2><input id="day" type="date"><select id="klass"></select><div id="reg"></div><button id="att">Save register</button></section>
+<section data-p="fees" class="fee"><div id="receipt"></div><button id="prec" hidden>Print receipt</button><h2>Fees (GH₵)</h2><p id="bal"></p><input id="bill" type="number" inputmode="decimal" placeholder="Term fee"><button id="setbill">Save term fee</button><input id="pay" type="number" inputmode="decimal" placeholder="Amount paid now"><button id="addpay">Record payment</button><div id="history"></div></section>
+<section data-p="report" class="rc"><h2>Report card</h2><p id="who"></p><table id="card"></table><p id="avg"></p><p id="attline"></p>
+<button class="no" id="print">Print or save as PDF</button></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://tpnhplzjlycbrotsfpee.supabase.co','sb_publishable_iE4yHAvNi3wFKsg48LkxYA_p6PWnzVR');
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
+const grade=t=>t>=80?'A':t>=70?'B':t>=60?'C':t>=50?'D':t>=40?'E':'F';
+let pupils=[];
+function show(on){$('login').hidden=on;$('app').hidden=!on}
+async function load(id){
+ const {data,error}=await db.from('pupils').select().order('full_name');
+ if(error)return say(error.message);
+ pupils=data;$('pupil').textContent='';
+ data.forEach(p=>$('pupil').add(new Option(p.full_name+' ('+p.class+')',p.id)));
+ if(id)$('pupil').value=id;
+ classes();draw();home();
+}
+function row(cells,tag){const r=$('card').insertRow();cells.forEach(c=>{const e=document.createElement(tag||'td');e.textContent=c;r.appendChild(e)})}
+async function extras(){
+ const id=$('pupil').value,term=$('term').value;
+ $('attline').textContent=$('bal').textContent=$('history').textContent='';
+ if(!id)return;
+ const [a,b,c]=await Promise.all([
+   db.from('term_records').select().eq('pupil_id',id).eq('term',term).maybeSingle(),
+  db.from('payments').select().eq('pupil_id',id).eq('term',term).order('created_at'),
+  db.from('attendance').select('present').eq('pupil_id',id).eq('term',term)]);
+ if(a.error||b.error||c.error)return say((a.error||b.error||c.error).message);
+ if(id!=$('pupil').value||term!=$('term').value)return;
+ const r=a.data||{},paid=b.data.reduce((s,x)=>s+ +x.amount,0);
+ $('attline').textContent=c.data.length?'Attendance: '+c.data.filter(x=>x.present).length+' out of '+c.data.length+' days':'';
+ $('bal').textContent=(r.fee_bill!=null?'Fee: '+(+r.fee_bill).toFixed(2)+' | Balance: '+(r.fee_bill-paid).toFixed(2)+' | ':'No fee set | ')+'Paid: '+paid.toFixed(2);
+ b.data.forEach(x=>{const k=document.createElement('button');k.textContent='Receipt: '+(+x.amount).toFixed(2)+' on '+new Date(x.created_at).toLocaleDateString('en-GB');
+  k.onclick=()=>{const p=pupils.find(q=>q.id==id);$('receipt').textContent=['MESBEN STANDARD ACADEMY, ZENU','Fee receipt no. '+x.id,'Date: '+new Date(x.created_at).toLocaleDateString('en-GB'),'Pupil: '+p.full_name+' ('+p.class+')','Term: '+term,'Amount paid: GH₵ '+(+x.amount).toFixed(2),r.fee_bill!=null?'Balance now: GH₵ '+(r.fee_bill-paid).toFixed(2):''].join('\n');$('prec').hidden=false};
+  $('history').appendChild(k)});
+}
+async function saveTerm(values,done){
+ const pupil_id=$('pupil').value;
+ if(!pupil_id)return say('Choose a pupil first.');
+ const {error}=await db.from('term_records').upsert({pupil_id,term:$('term').value,...values},{onConflict:'pupil_id,term'});
+ if(error)return say(error.message);
+ say(done);extras();
+}
+async function draw(){
+ extras();
+ const id=$('pupil').value,term=$('term').value,p=pupils.find(x=>x.id==id);
+ $('card').textContent='';$('avg').textContent='';
+ $('who').textContent=p?p.full_name+' | '+p.class+' | '+term:'Add a pupil to start.';
+ if(!p)return;
+ const {data,error}=await db.from('scores').select().eq('pupil_id',id).eq('term',term).order('subject');
+ if(error)return say(error.message);
+ if(id!=$('pupil').value||term!=$('term').value)return;
+ $('card').textContent='';
+ if(!data.length)return;
+ row(['Subject','Class','Exam','Total','Grade'],'th');
+ let sum=0;
+ data.forEach(s=>{const t=Math.round((+s.class_score + +s.exam_score)/2);sum+=t;row([s.subject,s.class_score,s.exam_score,t,grade(t)])});
+ $('avg').textContent='Average: '+(sum/data.length).toFixed(1);
+}
+$('in').onclick=async()=>{
+ say('Logging in…');
+ const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+ if(error)return say(error.message);
+ $('pass').value='';say('');show(true);load();
+};
+$('out').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('add').onclick=async()=>{
+ const full_name=$('name').value.trim(),cls=$('class').value.trim();
+ if(!full_name||!cls)return say('Type the name and class.');
+ const {data,error}=await db.from('pupils').insert({full_name,class:cls}).select().single();
+ if(error)return say(error.message);
+ $('name').value='';say('Pupil added.');load(data.id);
+};
+$('save').onclick=async()=>{
+ const subject=$('subject').value.trim(),c=$('cs').value,e=$('es').value,pupil_id=$('pupil').value;
+ if(!pupil_id||!subject||c===''||e==='')return say('Fill in the subject and both scores.');
+ const {error}=await db.from('scores').upsert({pupil_id,subject,term:$('term').value,class_score:+c,exam_score:+e},{onConflict:'pupil_id,subject,term'});
+ if(error)return say(error.message);
+ say('Saved '+subject+'.');$('subject').value=$('cs').value=$('es').value='';draw();
+};
+$('pupil').onchange=$('term').onchange=()=>{['subject','cs','es','bill','pay'].forEach(i=>$(i).value='');$('receipt').textContent='';$('prec').hidden=true;say('');draw()};
+const today=()=>new Date().toLocaleDateString('en-CA');
+$('day').value=today();
+function classes(){const c=$('klass').value;$('klass').textContent='';[...new Set(pupils.map(p=>p.class))].sort().forEach(x=>$('klass').add(new Option(x,x)));if(c)$('klass').value=c;register()}
+async function register(){
+ const day=$('day').value,cls=$('klass').value;$('reg').textContent='';$('att').disabled=true;
+ const list=pupils.filter(p=>p.class===cls);if(!day||!list.length)return;
+ const {data,error}=await db.from('attendance').select().eq('day',day).in('pupil_id',list.map(p=>p.id));
+ if(error)return say(error.message);
+ if(day!==$('day').value||cls!==$('klass').value)return;
+ $('reg').textContent='';
+ list.forEach(p=>{const l=document.createElement('label'),i=document.createElement('input'),s=data.find(x=>x.pupil_id==p.id);i.type='checkbox';i.value=p.id;i.checked=s?s.present:true;l.append(p.full_name,i);$('reg').appendChild(l)});
+ $('att').disabled=false;
+}
+$('day').onchange=$('klass').onchange=register;
+$('att').onclick=async()=>{
+ const rows=[...$('reg').querySelectorAll('input')].map(i=>({pupil_id:+i.value,day:$('day').value,term:$('term').value,present:i.checked}));
+ const {error}=await db.from('attendance').upsert(rows,{onConflict:'pupil_id,day'});
+ say(error?error.message:'Register saved for '+$('term').value+'.');if(!error){draw();home()}};
+async function home(){
+ const [a,b]=await Promise.all([db.from('attendance').select('present').eq('day',today()),db.from('payments').select('amount,created_at')]);
+ if(a.error||b.error)return say((a.error||b.error).message);
+ const sum=l=>l.reduce((s,x)=>s+ +x.amount,0).toFixed(2);
+ $('t1').textContent=pupils.length;$('t2').textContent=a.data.filter(x=>x.present).length;
+ $('t3').textContent=sum(b.data.filter(x=>new Date(x.created_at).toLocaleDateString('en-CA')===today()));$('t4').textContent=sum(b.data);
+}
+function tab(t){
+ document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!==t);
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('picker').hidden=t==='home'||t==='pupils';say('');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+tab('home');
+$('prec').onclick=()=>print();
+$('setbill').onclick=()=>{const v=$('bill').value;if(v===''||+v<0)return say('Type the term fee.');saveTerm({fee_bill:+v},'Fee saved.')};
+$('addpay').onclick=async()=>{const pupil_id=$('pupil').value,amount=+$('pay').value;
+ if(!pupil_id||!(amount>0))return say('Choose a pupil and type the amount.');
+ $('addpay').disabled=true;
+ const {error}=await db.from('payments').insert({pupil_id,term:$('term').value,amount});
+ $('addpay').disabled=false;
+ if(error)return say(error.message);
+ $('pay').value='';say('Payment recorded.');extras();home()};
+$('print').onclick=()=>print();
+db.auth.getSession().then(({data})=>{if(data.session){show(true);load()}});
+</script></body></html>
